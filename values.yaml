@@ -1,0 +1,22 @@
+replicaCount: 1
+
+image:
+  repository: clickhouse/clickhouse-server
+  tag: 23.10
+
+users:
+  user1: "123321"
+
+service:
+  type: ClusterIP
+  port: 8123
+  tcp_port: 9000
+
+persistence:
+  enabled: true
+  accessModes:
+    - ReadWriteOnce
+  size: 3Gi
+  storageClass: "local-path"
+
+namespace: clickhouse

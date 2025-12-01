@@ -1,0 +1,18 @@
+# Прописывается как добраться до подов
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "clickhouse-single.fullname" . }}
+  labels:
+    app.kubernetes.io/name: {{ include "clickhouse-single.name" . }}
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    app.kubernetes.io/name: {{ include "clickhouse-single.name" . }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.port }}
+    - name: tcp
+      port: {{ .Values.service.tcp_port }}
+      targetPort: {{ .Values.service.tcp_port }}

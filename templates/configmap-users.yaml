@@ -1,0 +1,24 @@
+# Формирует users.xml из данных values.users для ClickHouse, права разрешения куда подключаться и тд
+# отсюда бы пароли убрать и оставить только в secret, но пусть будут)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "clickhouse-single.fullname" . }}-users-cm
+  labels:
+    app.kubernetes.io/name: {{ include "clickhouse-single.name" . }}
+data:
+  users.xml: |
+    <yandex>
+      <users>
+{{- range $name, $pass := .Values.users }}
+        <{{ $name }}>
+          <password>{{ $pass }}</password>
+          <networks>
+            <ip>::/0</ip>
+          </networks>
+          <profile>default</profile>
+          <quotas>default</quotas>
+        </{{ $name }}>
+{{- end }}
+      </users>
+    </yandex>

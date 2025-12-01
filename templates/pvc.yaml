@@ -1,0 +1,13 @@
+# Просто храинлище кликхауса, ничего необычного
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "clickhouse-single.fullname" . }}-pvc
+  labels:
+    app.kubernetes.io/name: {{ include "clickhouse-single.name" . }}
+spec:
+  accessModes: {{ toJson .Values.persistence.accessModes }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.size }}
+  storageClassName: {{ .Values.persistence.storageClass | quote }}

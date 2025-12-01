@@ -1,0 +1,7 @@
+{{- define "clickhouse.fullname" -}}
+clickhouse-single
+{{- end -}}
+
+{{- define "clickhouse.name" -}}
+clickhouse
+{{- end -}}

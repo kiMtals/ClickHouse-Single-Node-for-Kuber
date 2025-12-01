@@ -1,0 +1,46 @@
+# Просто Deployment для поднятия подов 
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "clickhouse-single.fullname" . }}
+  labels:
+    app.kubernetes.io/name: {{ include "clickhouse-single.name" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "clickhouse-single.name" . }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "clickhouse-single.name" . }}
+    spec:
+      containers:
+        - name: clickhouse
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: {{ .Values.service.tcp_port }}
+            - containerPort: {{ .Values.service.port }}
+          volumeMounts:
+            - name: users-config
+              mountPath: /etc/clickhouse-server/users.d
+            - name: clickhouse-data
+              mountPath: /var/lib/clickhouse
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: {{ .Values.service.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: users-config
+          configMap:
+            name: {{ include "clickhouse-single.fullname" . }}-users-cm
+            items:
+              - key: users.xml
+                path: users.xml
+        - name: clickhouse-data
+          persistentVolumeClaim:
+            claimName: {{ include "clickhouse-single.fullname" . }}-pvc
